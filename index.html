@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>ITZICECOLD — Anime Prompt Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#121212;--panel2:#1a1010;--red:#ef3434;--line:#682020;--muted:#a4a4a4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#220d0d 0,#080808 38%);color:#f3f3f3;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px 18px 15px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#090909ed;backdrop-filter:blur(12px);z-index:5}
+h1{margin:0;color:#ff4848;font-size:clamp(20px,5vw,30px);letter-spacing:.04em}header p{margin:6px 0 0;color:var(--muted);font-size:11px;letter-spacing:.1em}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 14px;position:sticky;top:85px;background:#090909ed;z-index:4}
+button,.tab{border:1px solid #633030;background:#211313;color:#fff;border-radius:12px;padding:11px 14px;font-weight:650;white-space:nowrap;cursor:pointer}
+button.primary{background:#9e2222;border-color:#e34a4a}button:active{transform:scale(.98)}
+main{max-width:1000px;margin:auto;padding:12px 14px 40px}.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:8px 0 18px;box-shadow:0 12px 35px #0008}.panel.active{display:block}
+h2{font-size:17px;color:#ff5555;margin:0 0 14px}h3{font-size:14px;margin:14px 0 7px;color:#eee}
+label{display:block;color:#bbb;font-size:13px;margin:12px 0 5px}
+input,textarea,select{width:100%;border:1px solid #444;background:#191919;color:#fff;border-radius:10px;padding:12px;font:inherit}
+textarea{min-height:85px;resize:vertical}#output{min-height:330px;font-family:ui-monospace,monospace;font-size:13px;line-height:1.5}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.muted{color:var(--muted);font-size:12px}.item{background:#1a1010;border:1px solid #442020;padding:12px;border-radius:12px;margin:8px 0;overflow-wrap:anywhere}.item strong{color:#ff7777}.item p{white-space:pre-wrap;color:#ccc;font-size:13px}.danger{border-color:#933;background:#311010}
+@media(max-width:560px){.row{grid-template-columns:1fr}nav{top:85px}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<header><h1>ITZICECOLD / ANIME PROMPT STUDIO</h1><p>FLOW AI WORKSPACE · CHARACTER CONTINUITY · PROMPT LIBRARY</p></header>
+<nav>
+<button data-tab="builder" class="primary">Prompt Builder</button>
+<button data-tab="characters">Characters</button>
+<button data-tab="library">Prompt Library</button>
+<button data-tab="guide">Guide</button>
+</nav>
+<main>
+<section id="builder" class="panel active">
+<h2>SCENE DESIGN</h2>
+<label>Scene / shot name</label><input id="scene" value="Forest battle" placeholder="Scene name">
+<label>Characters (names separated by commas)</label><input id="charNames" list="characterNames" placeholder="Wavi, Smoora"><datalist id="characterNames"></datalist>
+<label>Scene action — describe exactly what happens</label><textarea id="action" placeholder="Describe the action and story beats..."></textarea>
+<label>Environment</label><textarea id="environment" placeholder="Describe location, weather, lighting and background..."></textarea>
+<label>VFX / effects</label><textarea id="vfx" placeholder="Describe only the effects required..."></textarea>
+<label>Continuity rules / things to avoid</label><textarea id="rules">Preserve exact character designs. No extra characters, dialogue, powers, props, or unrequested events.</textarea>
+<div class="row">
+<div><label>Duration</label><select id="duration"><option>8 seconds</option><option>10 seconds</option><option>Custom duration</option></select></div>
+<div><label>Animation style</label><select id="style"><option>2D Japanese anime sakuga</option><option>2D cinematic anime</option><option>2D anime limited animation</option></select></div>
+</div>
+<label>Camera direction</label><input id="camera" value="Distant moving camera; alternate attention between both characters and the battlefield.">
+<div class="row">
+<div><label>Motion intensity</label><select id="motion"><option>High</option><option>Very high</option><option>Medium</option><option>Low</option></select></div>
+<div><label>Dialogue</label><select id="dialogue"><option>Only if specified in the action</option><option>Silent scene — no dialogue</option></select></div>
+</div>
+<div class="actions"><button class="primary" id="generate">Generate prompt</button><button id="clear">Clear scene</button></div>
+<h2 style="margin-top:22px">FLOW AI PROMPT OUTPUT</h2>
+<textarea id="output" placeholder="Your generated prompt appears here..."></textarea>
+<div class="actions"><button class="primary" id="copy">Copy prompt</button><button id="save">Save to library</button><button id="export">Export .txt</button></div>
+<p class="muted">This version builds structured prompts locally. It does not call an AI model or generate video.</p>
+</section>
+
+<section id="characters" class="panel">
+<h2>CHARACTER DATABASE</h2>
+<label>Character name</label><input id="cName" placeholder="Character name">
+<label>Visual description</label><textarea id="cDescription" placeholder="Exact appearance, clothing, colors..."></textarea>
+<label>Continuity rules</label><textarea id="cRules" placeholder="Personality, powers, restrictions, identity details..."></textarea>
+<div class="actions"><button class="primary" id="addCharacter">Add / update character</button><button id="resetCharacters">Restore sample characters</button></div>
+<div id="characterList"></div>
+</section>
+
+<section id="library" class="panel">
+<h2>SAVED PROMPTS</h2><div id="promptList"></div>
+</section>
+<section id="guide" class="panel">
+<h2>HOW TO USE</h2>
+<div class="item"><strong>1. Save character profiles</strong><p>Enter each character's exact visual design and continuity rules. The details are stored in this browser on this device.</p></div>
+<div class="item"><strong>2. Describe one focused clip</strong><p>For an 8-second Flow generation, keep the action readable and focused. Specify only the events that should happen.</p></div>
+<div class="item"><strong>3. Generate and review</strong><p>Check the output for character accuracy, camera direction, action continuity and unwanted additions before copying it into Google Flow.</p></div>
+<div class="item"><strong>4. Keep a backup</strong><p>Saved data uses this browser's local storage. Export important prompts as text files so you have a separate copy.</p></div>
+<p class="muted">For a hosted version, upload this folder to a static web host such as GitHub Pages. No server or API key is needed for this local prompt builder.</p>
+</section>
+</main>
+<script>
+const defaults=[
+{name:"Wavi",description:"20-year-old witch. Long voluminous wavy black hair with thick straight bangs fully covering her eyes and upper face. Fitted dark-green high-collar fantasy outfit with gold trim, shoulder guards, green chest jewel in a gold setting, brown diagonal chest strap with metal buckle, dark-green bracers.",rules:"Emotionless; no visible reaction. Never look at the camera. Face the intended target. Do not change her outfit or hair."},
+{name:"Smoora",description:"Small delicate male orange squirrel with natural squirrel anatomy. No clothes or accessories.",rules:"Keep his size and orange fur consistent. Specify who carries him whenever he is on a character's shoulder."},
+{name:"Kareboor",description:"Female animal character with a white coat and yellow eyes.",rules:"She is female. Do not redesign or replace her with the separate white rabbit."},
+{name:"Dina",description:"Young woman with long straight dark-brown hair, straight bangs, thick braid over her RIGHT shoulder, purple eyes, white puff-sleeve blouse, brown lace-up bodice, long navy skirt, white apron with blue floral embroidery, brown ankle boots.",rules:"Human and normally has no powers. Preserve the braid on her right shoulder."}
+];
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let chars=get("itz_chars",defaults),prompts=get("itz_prompts",[]);
+const $=id=>document.getElementById(id);
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderChars(){
+ $("characterList").innerHTML=chars.map((c,i)=>`<div class="item"><strong>${escapeHTML(c.name)}</strong><p>${escapeHTML(c.description)}\n\nRules: ${escapeHTML(c.rules)}</p><div class="actions"><button onclick="editChar(${i})">Edit</button><button class="danger" onclick="deleteChar(${i})">Delete</button></div></div>`).join("")||'<p class="muted">No saved characters yet.</p>';
+ $("characterNames").innerHTML=chars.map(c=>`<option value="${escapeHTML(c.name)}">`).join("");
+}
+window.editChar=i=>{const c=chars[i];$("cName").value=c.name;$("cDescription").value=c.description;$("cRules").value=c.rules;document.querySelector('[data-tab="characters"]').click()};
+window.deleteChar=i=>{if(confirm("Delete this character?")){chars.splice(i,1);put("itz_chars",chars);renderChars()}};
+$("addCharacter").onclick=()=>{const name=$("cName").value.trim();if(!name)return alert("Enter a character name.");const c={name,description:$("cDescription").value.trim(),rules:$("cRules").value.trim()};const i=chars.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());if(i>=0)chars[i]=c;else chars.push(c);put("itz_chars",chars);$("cName").value=$("cDescription").value=$("cRules").value="";renderChars()};
+$("resetCharacters").onclick=()=>{if(confirm("Restore the sample character profiles?")){chars=defaults;put("itz_chars",chars);renderChars()}};
+function generate(){
+ const names=$("charNames").value.split(",").map(s=>s.trim()).filter(Boolean);
+ const blocks=names.map(name=>{const c=chars.find(x=>x.name.toLowerCase()===name.toLowerCase());return c?`CHARACTER DESIGN — ${c.name}: ${c.description}\nCONTINUITY RULES: ${c.rules}`:`CHARACTER: ${name}. Follow the supplied reference image exactly; do not invent or alter design details.`}).join("\n\n");
+ const silent=$("dialogue").value.startsWith("Silent");
+ const prompt=`Create a ${$("duration").value} video for Google Flow AI.\n\nSTYLE: ${$("style").value}. High-quality 2D Japanese anime animation; never 3D, CGI, or photorealistic.\n\n${blocks}\n\nSCENE: ${$("scene").value.trim()}\nACTION: ${$("action").value.trim()}\nENVIRONMENT: ${$("environment").value.trim()}\nANIMATION: ${$("motion").value} motion intensity. Use clear connected key poses, readable full-body movement, purposeful footwork, varied actions where appropriate, convincing timing, and coherent physical reactions. Keep the action continuous and easy to follow.\nCAMERA: ${$("camera").value.trim()}\nVFX: ${$("vfx").value.trim()}\nDIALOGUE: ${silent?"Silent scene. No dialogue, narration, or subtitles.":"Only include dialogue if explicitly written in the scene action."}\nSTRICT CONTINUITY: ${$("rules").value.trim()}\n\nDo not add characters, powers, props, costume changes, camera-facing poses, dialogue, or story events unless explicitly specified. Preserve identity, proportions, clothing, screen direction, and established character behavior throughout.`;
+ $("output").value=prompt;
+}
+$("generate").onclick=generate;
+$("clear").onclick=()=>{["scene","charNames","action","environment","vfx","output"].forEach(id=>$(id).value="");$("scene").value="New scene"};
+$("copy").onclick=async()=>{if(!$("output").value.trim())return alert("Generate a prompt first.");try{await navigator.clipboard.writeText($("output").value);alert("Prompt copied.")}catch{ $("output").select();alert("Select and copy the prompt.")}};
+$("save").onclick=()=>{const text=$("output").value.trim();if(!text)return alert("Generate a prompt first.");prompts.unshift({name:$("scene").value.trim()||"Untitled",text,date:new Date().toLocaleString()});put("itz_prompts",prompts);renderPrompts();alert("Saved to prompt library.")};
+$("export").onclick=()=>{const blob=new Blob([$("output").value],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=($("scene").value.trim()||"anime-prompt")+".txt";a.click();URL.revokeObjectURL(url)};
+function renderPrompts(){$("promptList").innerHTML=prompts.map((p,i)=>`<div class="item"><strong>${escapeHTML(p.name)}</strong><div class="muted">${escapeHTML(p.date||"")}</div><p>${escapeHTML(p.text)}</p><div class="actions"><button onclick="loadPrompt(${i})">Load</button><button class="danger" onclick="removePrompt(${i})">Delete</button></div></div>`).join("")||'<p class="muted">No prompts saved yet.</p>'}
+window.loadPrompt=i=>{$("output").value=prompts[i].text;document.querySelector('[data-tab="builder"]').click()};
+window.removePrompt=i=>{prompts.splice(i,1);put("itz_prompts",prompts);renderPrompts()};
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));$(b.dataset.tab).classList.add("active");document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("primary",x===b))}));
+renderChars();renderPrompts();
+</script>
+</body></html>
